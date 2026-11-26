@@ -1,0 +1,52 @@
+# Rust / build output
+/target/
+**/target/
+**/*.rs.bk
+
+# Frontend
+apps/desktop/node_modules/
+apps/desktop/dist/
+apps/desktop/.vite/
+apps/desktop/src-tauri/gen/
+
+# Local application data / runtime artifacts
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.log
+reports/initial/raw/
+reports/daily/
+reports/weekly/
+reports/incidents/
+reports/validation/
+reports/sbom/
+exports/
+backups/
+
+# Secrets / local environment
+.env
+.env.*
+*.pem
+*.pfx
+*.key
+secrets/
+
+# Browser test artifacts
+apps/desktop/test-results/
+apps/desktop/playwright-report/
+apps/desktop/blob-report/
+
+# Local Git hook overrides
+lefthook-local.*
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Project-local third-party tool installs
+.tools/

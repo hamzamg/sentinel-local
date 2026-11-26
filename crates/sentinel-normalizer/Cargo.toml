@@ -1,0 +1,16 @@
+[package]
+name = "sentinel-normalizer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Normalizes native Windows and Sysmon XML into Sentinel facts"
+
+[dependencies]
+sentinel-core.workspace = true
+sentinel-sysmon.workspace = true
+chrono.workspace = true
+serde_json.workspace = true
+roxmltree.workspace = true
+
+[lints]
+workspace = true

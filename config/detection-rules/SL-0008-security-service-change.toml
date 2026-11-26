@@ -1,0 +1,21 @@
+id = "SL-0008"
+name = "Security control service changed"
+description = "A service associated with Defender, Windows Event Log, Sysmon or a monitoring control changed state or configuration."
+severity = "high"
+confidence = "medium"
+base_score = 50
+enabled = true
+version = 1
+data_sources = ["service", "eventlog"]
+event_kinds = ["service_installed", "service_changed", "service_state_changed", "service_start_type_changed"]
+false_positive_notes = "Windows servicing, approved endpoint tools and administrator maintenance can change these services. Distinguish a deliberate change from an unexplained one."
+recommended_investigation = [
+  "Confirm whether an administrator or approved tool performed maintenance.",
+  "Check the service start type, account and image path after the change.",
+  "Review Defender and System event logs around the same time.",
+  "Do not disable or restart the service as part of the investigation."
+]
+mitre_attack = ["T1562.001"]
+
+[match]
+names = ["windefend", "eventlog", "sysmon", "sysmon64", "sense", "mpssvc", "wscsvc", "securityhealthservice"]

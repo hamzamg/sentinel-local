@@ -1,0 +1,23 @@
+id = "SL-0002"
+name = "New persistence from a user-writable path"
+description = "A new service or scheduled task points at an executable in a user-writable or unusual location."
+severity = "medium"
+confidence = "medium"
+base_score = 34
+enabled = true
+version = 1
+data_sources = ["service", "task"]
+event_kinds = ["service_created", "task_created"]
+false_positive_notes = "Vendor updaters, per-user agents and portable task runners may register persistence from AppData or ProgramData. A service or task is not malicious by itself."
+recommended_investigation = [
+  "Inspect the full service/task definition, signer and install source.",
+  "Determine which user or installer created the item and when.",
+  "Review the executable's signature and parent directory contents.",
+  "Check for a matching vendor or update mechanism."
+]
+mitre_attack = ["T1543.003", "T1053.005"]
+
+[match]
+path_scopes = ["temp", "appdata", "downloads", "public", "user_profile", "programdata", "other"]
+exclude_system_paths = true
+min_indicators = 1

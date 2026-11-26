@@ -1,0 +1,22 @@
+id = "SL-0006"
+name = "New executable in startup or service path"
+description = "A new startup item or service references an executable in a user-writable or unusual directory."
+severity = "low"
+confidence = "medium"
+base_score = 22
+enabled = true
+version = 1
+data_sources = ["startup", "service"]
+event_kinds = ["startup_created", "service_created"]
+false_positive_notes = "Portable applications and user-scoped agents often live in AppData. This low-severity rule is a review prompt, not a verdict."
+recommended_investigation = [
+  "Confirm the item's origin and whether the user installed it.",
+  "Check the executable path and signature status.",
+  "Review the item's creation time against the user's activity."
+]
+mitre_attack = ["T1547.001"]
+
+[match]
+path_scopes = ["temp", "appdata", "downloads", "public", "user_profile", "programdata", "other"]
+exclude_system_paths = true
+min_indicators = 1

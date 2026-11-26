@@ -1,0 +1,24 @@
+id = "SL-0011"
+name = "New or unusual driver"
+description = "A new driver was observed outside standard driver locations, or with an unsigned, invalid or unavailable signature."
+severity = "medium"
+confidence = "medium"
+base_score = 35
+enabled = true
+version = 1
+data_sources = ["driver"]
+event_kinds = ["driver_created"]
+false_positive_notes = "Hardware vendors install legitimate drivers from DriverStore and temporary installers. A new driver is not malicious by itself; compare it with hardware and update activity."
+recommended_investigation = [
+  "Identify the hardware or software that installed the driver.",
+  "Inspect the driver path, publisher and signature.",
+  "Check whether a recent driver update or device connection occurred.",
+  "Do not unload or delete a driver as part of the investigation."
+]
+mitre_attack = []
+
+[match]
+path_scopes = ["other", "user_profile", "temp", "appdata", "programdata"]
+signature_statuses = ["unsigned", "invalid", "unknown"]
+exclude_system_paths = true
+min_indicators = 1

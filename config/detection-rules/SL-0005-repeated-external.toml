@@ -1,0 +1,25 @@
+id = "SL-0005"
+name = "Repeated external connection from an unusual process"
+description = "A process with an unsigned or unavailable signature connects to the same external endpoint repeatedly."
+severity = "medium"
+confidence = "low"
+base_score = 26
+enabled = true
+version = 1
+data_sources = ["network", "process"]
+event_kinds = ["network_repeated"]
+false_positive_notes = "Chat clients, sync tools, telemetry and updaters legitimately reconnect at fixed intervals. Repeat count from polling is approximate and can miss short-lived connections."
+recommended_investigation = [
+  "Identify the process path, signer and user.",
+  "Compare the destination with the vendor's documented service endpoints.",
+  "Check whether the connection interval matches an expected sync or heartbeat.",
+  "Review related process, DLL and persistence evidence before drawing a conclusion."
+]
+mitre_attack = ["T1071.001"]
+
+[match]
+signature_statuses = ["unsigned", "invalid", "unknown"]
+exclude_system_paths = true
+require_external = true
+require_repeated = true
+min_session_count = 5

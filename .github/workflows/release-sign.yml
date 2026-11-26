@@ -1,0 +1,131 @@
+name: Signed release (SignPath OSS)
+
+# Manual only: signing is an approval-backed release action, not a CI check.
+# The repository must be public and accepted into SignPath Foundation before
+# this workflow can produce a trusted certificate.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: signed-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-sign:
+    runs-on: windows-latest
+    environment: release-signing
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install frontend dependencies
+        working-directory: apps/desktop
+        run: bun install --frozen-lockfile
+
+      - name: Build unsigned installer
+        working-directory: apps/desktop
+        run: bun run tauri build
+
+      - name: Stage unsigned artifacts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $installer = Get-ChildItem -Path $env:GITHUB_WORKSPACE -Recurse -Filter "*-setup.exe" |
+            Where-Object { $_.FullName -match "\\bundle\\nsis\\" } |
+            Sort-Object LastWriteTime -Descending |
+            Select-Object -First 1
+          $binary = Get-ChildItem -Path $env:GITHUB_WORKSPACE -Recurse -Filter "sentinel-desktop.exe" |
+            Where-Object { $_.FullName -notmatch "\\deps\\" -and $_.FullName -notmatch "\\bundle\\" } |
+            Sort-Object LastWriteTime -Descending |
+            Select-Object -First 1
+          if (-not $installer -or -not $binary) {
+            throw "Could not locate the installer or application binary"
+          }
+          New-Item -ItemType Directory -Force -Path artifacts/unsigned | Out-Null
+          Copy-Item -LiteralPath $installer.FullName -Destination artifacts/unsigned
+          Copy-Item -LiteralPath $binary.FullName -Destination artifacts/unsigned
+          Get-ChildItem artifacts/unsigned | Format-Table Name,Length
+
+      - name: Upload unsigned artifact
+        id: upload-unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: sentinel-local-unsigned
+          path: artifacts/unsigned
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Submit SignPath signing request
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
+          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: artifacts/signed
+
+      - name: Verify signed artifacts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $files = @(Get-ChildItem -Path artifacts/signed -Recurse -Filter "*.exe")
+          if ($files.Count -lt 2) {
+            throw "Expected the signed installer and application binary"
+          }
+          foreach ($file in $files) {
+            $signature = Get-AuthenticodeSignature -FilePath $file.FullName
+            Write-Host "$($file.Name): $($signature.Status) / $($signature.SignerCertificate.Subject)"
+            if ($signature.Status -ne "Valid") {
+              throw "Signature is not trusted for $($file.FullName): $($signature.StatusMessage)"
+            }
+            if (-not $signature.TimeStamperCertificate) {
+              throw "Signature has no timestamp for $($file.FullName)"
+            }
+          }
+
+      - name: Create checksums and SBOM
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $installer = Get-ChildItem -Path artifacts/signed -Recurse -Filter "*-setup.exe" | Select-Object -First 1
+          $binary = Get-ChildItem -Path artifacts/signed -Recurse -Filter "sentinel-desktop.exe" | Select-Object -First 1
+          if (-not $installer -or -not $binary) {
+            throw "Could not locate signed release artifacts"
+          }
+          New-Item -ItemType Directory -Force -Path artifacts/release | Out-Null
+          Copy-Item -LiteralPath $installer.FullName -Destination artifacts/release
+          Copy-Item -LiteralPath $binary.FullName -Destination artifacts/release
+          pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validation/Get-ArtifactChecksums.ps1 `
+            -Installer $installer.FullName -Binary $binary.FullName `
+            -Output artifacts/release/release-checksums.json
+          bun scripts/validation/generate-sbom.mjs
+          Copy-Item -LiteralPath reports/sbom/sentinel-local.cdx.json -Destination artifacts/release
+
+      - name: Upload signed release
+        uses: actions/upload-artifact@v4
+        with:
+          name: sentinel-local-signed
+          path: artifacts/release
+          if-no-files-found: error
+          retention-days: 30

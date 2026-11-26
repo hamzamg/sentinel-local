@@ -1,0 +1,26 @@
+id = "SL-0009"
+name = "Repeated failed logons"
+description = "Five or more failed logon events were observed for the same account within ten minutes."
+severity = "medium"
+confidence = "medium"
+base_score = 35
+enabled = true
+version = 1
+data_sources = ["eventlog"]
+event_kinds = ["logon_failed"]
+false_positive_notes = "A user mistyping a password, a stale service credential or a shared account can produce repeated failures. The rule requires the Security event log to be readable."
+recommended_investigation = [
+  "Check whether the account owner was present and mistyped a password.",
+  "Review the logon type and source address/device.",
+  "Check for a matching scheduled task or service using stale credentials.",
+  "If the source is remote and unexpected, treat it as suspicious and escalate."
+]
+mitre_attack = ["T1110.001"]
+
+[match]
+event_ids = [4625]
+
+[correlation]
+window_seconds = 600
+group_by = "entity_key"
+threshold = 5

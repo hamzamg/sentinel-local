@@ -1,0 +1,91 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/sentinel-core",
+  "crates/sentinel-windows",
+  "crates/sentinel-eventlog",
+  "crates/sentinel-sysmon",
+  "crates/sentinel-normalizer",
+  "crates/sentinel-storage",
+  "crates/sentinel-rules",
+  "crates/sentinel-baseline",
+  "crates/sentinel-alerts",
+  "crates/sentinel-reports",
+  "crates/sentinel-collector",
+  "apps/desktop/src-tauri",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.dependencies]
+sentinel-core = { path = "crates/sentinel-core" }
+sentinel-windows = { path = "crates/sentinel-windows" }
+sentinel-eventlog = { path = "crates/sentinel-eventlog" }
+sentinel-sysmon = { path = "crates/sentinel-sysmon" }
+sentinel-normalizer = { path = "crates/sentinel-normalizer" }
+sentinel-storage = { path = "crates/sentinel-storage" }
+sentinel-rules = { path = "crates/sentinel-rules" }
+sentinel-baseline = { path = "crates/sentinel-baseline" }
+sentinel-alerts = { path = "crates/sentinel-alerts" }
+sentinel-reports = { path = "crates/sentinel-reports" }
+sentinel-collector = { path = "crates/sentinel-collector" }
+
+serde = { version = "1.0", features = ["derive"] }
+tauri-winrt-notification = "0.8"
+serde_json = "1.0"
+chrono = { version = "0.4.45", features = ["serde", "clock"] }
+thiserror = "2.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tracing-appender = "0.2"
+tokio = { version = "1.54", features = ["macros", "rt-multi-thread", "sync", "time", "process"] }
+rusqlite = { version = "0.43", features = ["bundled", "backup"] }
+sha2 = "0.11"
+hex = "0.4"
+toml = "1.2"
+toml_edit = "0.23"
+roxmltree = "0.21"
+parking_lot = "0.12"
+wait-timeout = "0.2"
+winreg = "0.55"
+windows = { version = "0.62", features = [
+  "Win32_Foundation",
+  "Win32_Security",
+  "Win32_Security_Cryptography",
+  "Win32_Security_Cryptography_Catalog",
+  "Win32_Security_Cryptography_Sip",
+  "Win32_Security_WinTrust",
+  "Win32_Storage_FileSystem",
+  "Win32_System_Diagnostics_ToolHelp",
+  "Win32_System_Com",
+  "Win32_System_EventLog",
+  "Win32_System_IO",
+  "Win32_System_Ole",
+  "Win32_NetworkManagement_WindowsFirewall",
+  "Win32_System_ProcessStatus",
+  "Win32_System_Registry",
+  "Win32_System_Threading",
+  "Win32_System_SystemInformation",
+  "Win32_System_RemoteDesktop",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_NetworkManagement_IpHelper",
+  "Win32_Networking_WinSock",
+] }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+undocumented_unsafe_blocks = "warn"
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+strip = "symbols"
+
+[profile.dev]
+incremental = true

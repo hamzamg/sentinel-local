@@ -1,0 +1,172 @@
+@import "tailwindcss";
+@import "./styles/report.css";
+
+@import "./styles/components.css";
+@import "./styles/motion.css";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --canvas: #f2efe7;
+  --surface: #fbfaf5;
+  --raised: #ffffff;
+  --ink: #14202b;
+  --muted: #5e6c77;
+  --line: #ddd6c9;
+  --line-strong: #c9c0b1;
+  --accent: #176b63;
+  --accent-strong: #0e4f49;
+  --accent-soft: #d8ece7;
+  --warn: #9a6210;
+  --warn-soft: #f4e6ca;
+  --danger: #a3362c;
+  --danger-soft: #f5ddd8;
+  --success: #2c6b45;
+  --success-soft: #dceadf;
+  --info: #2b5d7d;
+  --info-soft: #dce8f0;
+  --sidebar: #0b1a26;
+  --sidebar-ink: #e1eaee;
+  --sidebar-muted: #8ca2ad;
+  --sidebar-line: #21343f;
+  --on-accent: #ffffff;
+  --on-danger: #ffffff;
+  --shadow-panel: 0 1px 2px rgb(15 25 35 / 0.05), 0 18px 38px -32px rgb(15 25 35 / 0.55);
+  --shadow-float: 0 24px 60px -24px rgb(10 20 28 / 0.45);
+  --radius-panel: 14px;
+  color-scheme: light;
+}
+
+.dark {
+  --canvas: #0b1217;
+  --surface: #111b22;
+  --raised: #16232c;
+  --ink: #e8e4da;
+  --muted: #98a6ae;
+  --line: #26353f;
+  --line-strong: #354752;
+  --accent: #5ac8b8;
+  --accent-strong: #8adfd3;
+  --accent-soft: #153b37;
+  --warn: #e0a84a;
+  --warn-soft: #3a2d17;
+  --danger: #f0796d;
+  --danger-soft: #3c211f;
+  --success: #73c292;
+  --success-soft: #173226;
+  --info: #7db4d6;
+  --info-soft: #172a36;
+  --sidebar: #071017;
+  --sidebar-ink: #e1eaee;
+  --sidebar-muted: #86a0ab;
+  --sidebar-line: #1b2c36;
+  --on-accent: #05231f;
+  --on-danger: #2b0c09;
+  --shadow-panel: 0 1px 0 rgb(255 255 255 / 0.02), 0 20px 44px -34px rgb(0 0 0 / 0.8);
+  --shadow-float: 0 24px 70px -20px rgb(0 0 0 / 0.7);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-ink: var(--sidebar-ink);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-line: var(--sidebar-line);
+  --color-on-accent: var(--on-accent);
+  --color-on-danger: var(--on-danger);
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", "Noto Sans Arabic", "Noto Sans", Tahoma,
+    sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI Semibold", "Segoe UI",
+    "Noto Sans Arabic", Tahoma, sans-serif;
+  --font-mono: "Cascadia Code", "Consolas", "Noto Sans Mono", monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--canvas);
+    color: var(--ink);
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    background-color: var(--canvas);
+    background-image:
+      radial-gradient(1100px 520px at 8% -10%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%),
+      linear-gradient(to bottom, transparent 0, transparent 70%, color-mix(in srgb, var(--line) 24%, transparent));
+    background-attachment: fixed;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.28;
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--line) 45%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--line) 32%, transparent) 1px, transparent 1px);
+    background-size: 96px 96px;
+    mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.35), transparent 55%);
+  }
+
+  #root {
+    position: relative;
+    z-index: 1;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+}

@@ -1,0 +1,24 @@
+id = "SL-0007"
+name = "Sensitive-account service from an unusual path"
+description = "A new or changed service runs as SYSTEM or a service account while its image path is user-writable or outside standard program locations."
+severity = "high"
+confidence = "medium"
+base_score = 55
+enabled = true
+version = 1
+data_sources = ["service"]
+event_kinds = ["service_created", "service_changed"]
+false_positive_notes = "Some legitimate drivers and vendor services install outside Program Files. A SYSTEM service is common and only becomes notable here in combination with an unusual path or signature."
+recommended_investigation = [
+  "Inspect the service binary path, signer and install source.",
+  "Verify the service account and whether the service was expected.",
+  "Check the service's start time and parent installer activity.",
+  "Review related driver and persistence changes."
+]
+mitre_attack = ["T1543.003"]
+
+[match]
+path_scopes = ["temp", "appdata", "downloads", "public", "user_profile", "programdata", "other"]
+accounts = ["system", "local service", "network service", "localservice", "networkservice"]
+exclude_system_paths = true
+min_indicators = 2

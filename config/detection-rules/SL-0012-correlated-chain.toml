@@ -1,0 +1,27 @@
+id = "SL-0012"
+name = "Correlated process to persistence to network chain"
+description = "The same entity path produced a new user-writable process, then a startup/task/service persistence item, then an external network connection within fifteen minutes."
+severity = "high"
+confidence = "medium"
+base_score = 50
+enabled = true
+version = 1
+data_sources = ["process", "startup", "task", "service", "network"]
+event_kinds = ["network_connected"]
+false_positive_notes = "Installers and updaters can legitimately create a process, register persistence and connect out. Correlation by path is stronger than a single indicator but is still not proof of compromise."
+recommended_investigation = [
+  "Reconstruct the timeline and confirm the path is the same executable.",
+  "Identify the installer or user action that started the chain.",
+  "Review the persistence item and the destination endpoint.",
+  "Check signature, publisher and file creation time before concluding intent."
+]
+mitre_attack = ["T1204", "T1547.001", "T1071.001"]
+
+[match]
+path_scopes = ["temp", "appdata", "downloads", "public", "user_profile", "programdata", "other"]
+exclude_system_paths = true
+
+[correlation]
+sequence = ["process_created", "startup_created|task_created|service_created", "network_connected"]
+window_seconds = 900
+group_by = "entity_key"

@@ -1,0 +1,11 @@
+# Retention policy (reference).
+# Runtime policy lives in application_settings and is editable in Settings.
+
+retention_days = 30
+
+# Bounds: 1-365 days.
+# Open alerts and their evidence are preserved.
+# Process/network entity pruning is skipped while any alert is open.
+# Resolved/false-positive alerts older than the cutoff may be pruned.
+# Every prune run writes a summary to the local audit_log.
+# This file does not modify Windows event-log retention or channel sizes.

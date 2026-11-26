@@ -1,0 +1,40 @@
+[package]
+name = "sentinel-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Sentinel Local desktop shell"
+default-run = "sentinel-desktop"
+
+[lib]
+name = "sentinel_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-notification = "2"
+tauri-winrt-notification.workspace = true
+sentinel-core.workspace = true
+sentinel-storage.workspace = true
+sentinel-rules.workspace = true
+sentinel-alerts.workspace = true
+sentinel-baseline.workspace = true
+sentinel-reports.workspace = true
+sentinel-collector.workspace = true
+sentinel-windows.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+tracing-appender.workspace = true
+parking_lot.workspace = true
+wait-timeout.workspace = true
+windows.workspace = true
+
+[lints]
+workspace = true

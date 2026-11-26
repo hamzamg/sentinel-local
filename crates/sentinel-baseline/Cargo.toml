@@ -1,0 +1,12 @@
+[package]
+name = "sentinel-baseline"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Unreviewed baseline lifecycle and diffs"
+
+[dependencies]
+sentinel-core.workspace = true
+
+[lints]
+workspace = true

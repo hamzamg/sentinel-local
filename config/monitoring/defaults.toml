@@ -1,0 +1,19 @@
+# Monitoring defaults (reference).
+# Runtime values live in application_settings and are editable in Settings.
+# No Windows monitoring policy is changed by this file.
+
+process_interval_seconds = 7
+network_interval_seconds = 7
+service_interval_seconds = 60
+persistence_interval_seconds = 300
+defender_interval_seconds = 60
+event_poll_seconds = 3
+notifications_enabled = true
+notification_min_severity = "high"
+monitoring_enabled = true
+reports_enabled = true
+
+# Bounds enforced by the backend:
+# process/network 5-300s, services 30-3600s, persistence 60-3600s,
+# Defender 30-3600s, event poll 2-60s.
+# Coverage is snapshot-based unless Sysmon is already present.

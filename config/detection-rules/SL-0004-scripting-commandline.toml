@@ -1,0 +1,34 @@
+id = "SL-0004"
+name = "Unusual scripting command line"
+description = "PowerShell or Windows Script Host was started with at least two indicators commonly seen in encoded, download-and-execute or hidden execution."
+severity = "medium"
+confidence = "medium"
+base_score = 36
+enabled = true
+version = 1
+data_sources = ["process"]
+event_kinds = ["process_created"]
+false_positive_notes = "Administrators, installers and endpoint-management tools use PowerShell heavily. Encoded commands and hidden windows can be legitimate. This rule requires multiple indicators."
+recommended_investigation = [
+  "Review the redacted command line and its parent process.",
+  "Check the script's source path, signer and recent file activity.",
+  "Look for a matching administrative task or deployment tool.",
+  "Do not execute the script to investigate it."
+]
+mitre_attack = ["T1059.001"]
+
+[match]
+names = ["powershell.exe", "pwsh.exe", "powershell_ise.exe", "wscript.exe", "cscript.exe", "mshta.exe"]
+command_line_indicators = [
+  "-encodedcommand",
+  "-enc ",
+  "frombase64string",
+  "downloadstring",
+  "invoke-expression",
+  "iex ",
+  "-windowstyle hidden",
+  "-w hidden",
+  "bypass",
+  "hidden"
+]
+command_line_min = 2

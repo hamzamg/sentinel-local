@@ -1,0 +1,26 @@
+id = "SL-0003"
+name = "Startup change after new executable"
+description = "A new Run/RunOnce or Startup-folder entry appeared within ten minutes of a newly observed process."
+severity = "medium"
+confidence = "medium"
+base_score = 30
+enabled = true
+version = 1
+data_sources = ["startup", "process"]
+event_kinds = ["startup_created"]
+false_positive_notes = "Installers and updaters legitimately register startup entries after launching. Correlation by path is heuristic because snapshots do not prove the same process performed both actions."
+recommended_investigation = [
+  "Confirm whether an installer or updater was running at the same time.",
+  "Inspect the startup entry target path and publisher.",
+  "Check whether the startup entry was expected or approved by the user."
+]
+mitre_attack = ["T1547.001"]
+
+[match]
+path_scopes = ["temp", "appdata", "downloads", "public", "user_profile", "programdata", "other"]
+exclude_system_paths = true
+
+[correlation]
+sequence = ["process_created", "startup_created"]
+window_seconds = 600
+group_by = "entity_key"

@@ -1,0 +1,14 @@
+[package]
+name = "sentinel-sysmon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Sysmon presence detection and XML field parsing"
+
+[dependencies]
+sentinel-core.workspace = true
+chrono.workspace = true
+roxmltree.workspace = true
+
+[lints]
+workspace = true

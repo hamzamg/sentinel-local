@@ -1,0 +1,22 @@
+[package]
+name = "sentinel-storage"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "SQLite persistence, migrations, retention and backup for Sentinel Local"
+
+[dependencies]
+sentinel-core.workspace = true
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rusqlite.workspace = true
+sha2.workspace = true
+hex.workspace = true
+parking_lot.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true

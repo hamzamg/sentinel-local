@@ -1,0 +1,189 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-11-24T11:06:46.3001868Z",
+  "read_only": true,
+  "duration_ms": 25274.0,
+  "run": [
+    {
+      "module": "environment",
+      "ok": true,
+      "duration_ms": 3603.0,
+      "error": null
+    },
+    {
+      "module": "system",
+      "ok": true,
+      "duration_ms": 9067.0,
+      "error": null
+    },
+    {
+      "module": "defender",
+      "ok": true,
+      "duration_ms": 3550.0,
+      "error": null
+    },
+    {
+      "module": "network",
+      "ok": true,
+      "duration_ms": 4462.0,
+      "error": null
+    },
+    {
+      "module": "persistence",
+      "ok": true,
+      "duration_ms": 2875.0,
+      "error": null
+    },
+    {
+      "module": "eventlog",
+      "ok": true,
+      "duration_ms": 1646.0,
+      "error": null
+    }
+  ],
+  "environment": {
+    "status": "ok",
+    "os_caption": "Microsoft Windows 11 Pro",
+    "os_version": "10.0.26300",
+    "os_build": "26300",
+    "architecture": "64-bit",
+    "powershell": "7.6.10",
+    "webview2": true,
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "bun": "1.4.4",
+    "tauri_cli": "tauri-cli 2.12.4",
+    "msvc_build_tools": true
+  },
+  "system": {
+    "status": "partial",
+    "administrator_context": false,
+    "secure_boot": true,
+    "uac_enabled": 1,
+    "bitlocker": []
+  },
+  "defender": {
+    "status": "ok",
+    "running_mode": "Normal",
+    "real_time": true,
+    "antivirus": true,
+    "signature_age_days": 0,
+    "recent_detections": 9
+  },
+  "network": {
+    "status": "ok",
+    "firewall_profiles": [
+      {
+        "name": "Domain",
+        "enabled": 1
+      },
+      {
+        "name": "Private",
+        "enabled": 1
+      },
+      {
+        "name": "Public",
+        "enabled": 1
+      }
+    ],
+    "tcp_connections": 111,
+    "tcp_listening": 27,
+    "udp_endpoints": 45
+  },
+  "persistence": {
+    "status": "ok",
+    "processes": 276,
+    "services": 309,
+    "startup_entries": 19,
+    "scheduled_tasks": 14,
+    "drivers_running": 192,
+    "wmi_event_filters": 1
+  },
+  "eventlog": {
+    "status": "ok",
+    "sysmon_service": true,
+    "sysmon_feature": 1,
+    "sysmon_service_feature": 1,
+    "sysmon_binary": true,
+    "sysmon_note": "Follow-up read-only check: Sysmon service and driver are running; the Operational channel is present but unreadable to the standard user (Unauthorized). The app did not install or configure Sysmon.",
+    "channels": [
+      {
+        "name": "Security",
+        "exists": null,
+        "enabled": null,
+        "readable": false,
+        "record_count": null,
+        "max_size_bytes": null
+      },
+      {
+        "name": "System",
+        "exists": true,
+        "enabled": true,
+        "readable": true,
+        "record_count": 15755,
+        "max_size_bytes": 20971520
+      },
+      {
+        "name": "Application",
+        "exists": true,
+        "enabled": true,
+        "readable": true,
+        "record_count": 38941,
+        "max_size_bytes": 20971520
+      },
+      {
+        "name": "Microsoft-Windows-Sysmon/Operational",
+        "exists": true,
+        "enabled": null,
+        "readable": false,
+        "record_count": null,
+        "max_size_bytes": null
+      },
+      {
+        "name": "Microsoft-Windows-Windows Defender/Operational",
+        "exists": true,
+        "enabled": true,
+        "readable": true,
+        "record_count": 2709,
+        "max_size_bytes": 16777216
+      },
+      {
+        "name": "Microsoft-Windows-PowerShell/Operational",
+        "exists": true,
+        "enabled": true,
+        "readable": true,
+        "record_count": 792,
+        "max_size_bytes": 15728640
+      },
+      {
+        "name": "Microsoft-Windows-TaskScheduler/Operational",
+        "exists": true,
+        "enabled": false,
+        "readable": false,
+        "record_count": null,
+        "max_size_bytes": 10485760
+      },
+      {
+        "name": "Microsoft-Windows-WMI-Activity/Operational",
+        "exists": true,
+        "enabled": true,
+        "readable": true,
+        "record_count": 1243,
+        "max_size_bytes": 1052672
+      },
+      {
+        "name": "Microsoft-Windows-TerminalServices-LocalSessionManager/Operational",
+        "exists": true,
+        "enabled": true,
+        "readable": true,
+        "record_count": 317,
+        "max_size_bytes": 1052672
+      }
+    ]
+  },
+  "warnings": [
+    "Sysmon is not installed; process/network/registry coverage depends on native auditing and polling.",
+    "Event channel not readable: Security",
+    "Event channel not readable: Microsoft-Windows-Sysmon/Operational",
+    "Event channel not readable: Microsoft-Windows-TaskScheduler/Operational"
+  ]
+}

@@ -1,0 +1,24 @@
+id = "SL-0001"
+name = "New executable from a user-writable path"
+description = "A newly observed process runs from a user-writable location and has an unsigned, invalid or unavailable signature."
+severity = "medium"
+confidence = "medium"
+base_score = 32
+enabled = true
+version = 1
+data_sources = ["process"]
+event_kinds = ["process_created"]
+false_positive_notes = "Portable applications, developer tools, installers and self-updating user-scoped apps commonly run from AppData or Downloads. The path and signature are context, not proof of malice."
+recommended_investigation = [
+  "Compare the image path and signer with the known software installed by the user.",
+  "Review the redacted command line, parent process and any network connections.",
+  "Check whether the file existed before the baseline and whether the user expected it.",
+  "Use Defender history and file reputation only as supporting context."
+]
+mitre_attack = ["T1204"]
+
+[match]
+path_scopes = ["temp", "appdata", "downloads", "public", "user_profile", "programdata"]
+signature_statuses = ["unsigned", "invalid", "unknown"]
+exclude_system_paths = true
+min_indicators = 2

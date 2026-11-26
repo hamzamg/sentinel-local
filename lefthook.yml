@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=https://lefthook.dev/schema.json
+#
+# Local Git hooks for the Sentinel Local monorepo.
+# The Rust workspace root is the repository root; the frontend package lives in
+# apps/desktop. Keep these commands aligned with .github/workflows/ci.yml.
+# Full documentation: docs/GIT-HOOKS.md
+
+min_version: 2.0.0
+assert_lefthook_installed: true
+glob_matcher: doublestar
+
+pre-commit:
+  # Sequential on purpose: the file-size gate must see the formatter output.
+  jobs:
+    - name: biome-check
+      root: apps/desktop
+      glob:
+        - "apps/desktop/src/**/*.{ts,tsx}"
+        - "apps/desktop/vite.config.ts"
+      run: bunx biome check --write --no-errors-on-unmatched {staged_files}
+      stage_fixed: true
+
+    - name: rust-format
+      glob: "**/*.rs"
+      run: cargo fmt -- {staged_files}
+      stage_fixed: true
+
+    - name: file-sizes
+      glob:
+        - "**/*.{rs,ts,tsx,css,ps1,mjs}"
+        - "scripts/validation/*.json"
+      run: bun scripts/validation/check-file-sizes.mjs
+
+commit-msg:
+  jobs:
+    - name: conventional-commit
+      run: bun scripts/validation/check-commit-message.mjs "{1}"
+
+pre-push:
+  parallel: true
+  jobs:
+    - name: frontend-lint
+      root: apps/desktop
+      glob:
+        - "apps/desktop/src/**/*.{ts,tsx}"
+        - "apps/desktop/vite.config.ts"
+        - "apps/desktop/tsconfig.json"
+        - "apps/desktop/package.json"
+        - "apps/desktop/bun.lock"
+      run: bunx biome check .
+
+    - name: frontend-typecheck
+      root: apps/desktop
+      glob:
+        - "apps/desktop/src/**/*.{ts,tsx}"
+        - "apps/desktop/vite.config.ts"
+        - "apps/desktop/tsconfig.json"
+        - "apps/desktop/package.json"
+        - "apps/desktop/bun.lock"
+      run: bunx tsc --noEmit
+
+    - name: frontend-tests
+      root: apps/desktop
+      glob:
+        - "apps/desktop/src/**/*.{ts,tsx}"
+        - "apps/desktop/vite.config.ts"
+        - "apps/desktop/package.json"
+        - "apps/desktop/bun.lock"
+      run: bun run test
+
+    # Cargo jobs share the target directory, so run them in sequence while the
+    # frontend checks above run in parallel.
+    - name: rust
+      glob:
+        - "**/*.rs"
+        - "**/Cargo.toml"
+        - "Cargo.lock"
+        - "rustfmt.toml"
+      group:
+        piped: true
+        jobs:
+          - name: rust-format-check
+            run: cargo fmt --all --check
+          - name: rust-clippy
+            run: cargo clippy --workspace --all-targets -- -D warnings
+          - name: rust-tests
+            run: cargo test --workspace

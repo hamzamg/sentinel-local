@@ -1,0 +1,20 @@
+id = "SL-0010"
+name = "Security log cleared or audit policy changed"
+description = "A Windows security log was cleared or the audit policy was changed, which can remove or redirect evidence."
+severity = "high"
+confidence = "high"
+base_score = 70
+enabled = true
+version = 1
+data_sources = ["eventlog"]
+event_kinds = ["security_log_cleared", "audit_policy_changed", "log_cleared"]
+false_positive_notes = "Authorized maintenance or a log-management product can clear logs or change audit policy. Confirm the change with the administrator and preserve any exported evidence."
+recommended_investigation = [
+  "Determine who performed the action and whether it was approved.",
+  "Preserve the surrounding event records and timestamps before further changes.",
+  "Check for other security-control changes around the same time.",
+  "Do not re-enable or reconfigure auditing without a separate approval."
+]
+mitre_attack = ["T1070.001", "T1562.002"]
+
+[match]
